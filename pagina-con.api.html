@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentación Interactiva con Asistente</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    iframe#genially-frame {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border: none;
+      z-index: 1;
+    }
+
+    /* Botón flotante con triángulo rojo */
+    #mi-boton-chat {
+      position: fixed;
+      bottom: 100px;
+      left: 25px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 3px solid #FF0000;
+      box-sizing: border-box;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    #mi-boton-chat:hover {
+      transform: scale(1.08);
+    }
+
+    /* Ventana de chat propia */
+    #mi-ventana-chat {
+      display: none; /* Oculta al inicio */
+      flex-direction: column;
+      position: fixed;
+      bottom: 175px;
+      left: 25px;
+      width: 340px;
+      max-width: calc(100vw - 50px);
+      height: 450px;
+      max-height: 70dvh;
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    /* Cabecera del chat */
+    .chat-header {
+      background-color: #FF0000;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    .chat-header button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Área de mensajes */
+    #chat-mensajes {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px; /* <-- AQUÍ controlas el espacio vertical entre mensajes */
+      background-color: #F8FAFC;
+    }
+
+    /* Fila que contiene el ícono y la burbuja */
+    .fila-mensaje {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px; /* <-- AQUÍ controlas el espacio exacto entre el ícono y la burbuja */
+    }
+
+    .fila-mensaje.usuario {
+      flex-direction: row-reverse;
+    }
+
+    /* Ícono / Avatar pequeño */
+    .avatar-bot {
+      width: 20px;
+      height: 20px;
+      min-width: 26px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 2px solid #FF0000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Burbujas de conversación */
+    .burbuja {
+      padding: 8px 12px; /* <-- AQUÍ controlas el relleno interno de la burbuja */
+      border-radius: 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .bot .burbuja {
+      background-color: #FFFFFF;
+      color: #1E293B;
+      border: 1px solid #E2E8F0;
+      border-top-left-radius: 2px;
+    }
+
+    .usuario .burbuja {
+      background-color: #FF0000;
+      color: #FFFFFF;
+      border-top-right-radius: 2px;
+    }
+
+    /* Caja inferior para escribir */
+    .chat-input-area {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      gap: 8px;
+    }
+
+    #input-pregunta {
+      flex: 1;
+      border: 1px solid #CBD5E1;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #btn-enviar {
+      background-color: #FF0000;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Presentación de Genially -->
+  <iframe
+    id="genially-frame"
+    src="https://view.genially.com/68f95088e53ebc87002ccb24/interactive-content-el-aprendiz-del-mundo-cuadratico"
+    allowfullscreen="true"
+    allow="fullscreen; autoplay; microphone; camera">
+  </iframe>
+
+  <!-- Botón flotante -->
+  <div id="mi-boton-chat" title="Abrir asistente">
+    <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="#FF0000" width="32px" height="32px">
+      <path d="M12 4L2 20h20L12 4z"/>
+    </svg>
+  </div>
+
+  <!-- Ventana de chat personalizada -->
+  <div id="mi-ventana-chat">
+    <div class="chat-header">
+      <span>Asistente Cuadrápolis</span>
+      <button id="cerrar-chat">✕</button>
+    </div>
+    
+    <div id="chat-mensajes">
+      <div class="fila-mensaje bot">
+        <div class="avatar-bot">
+          <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="#FF0000" width="14px" height="14px">
+            <path d="M12 4L2 20h20L12 4z"/>
+          </svg>
+        </div>
+        <div class="burbuja">¡Hola! ¿En qué misión de Cuadrápolis necesitas ayuda?</div>
+      </div>
+    </div>
+
+    <form class="chat-input-area" id="form-chat">
+      <input type="text" id="input-pregunta" placeholder="Escribe tu duda..." autocomplete="off" required>
+      <button type="submit" id="btn-enviar">Enviar</button>
+    </form>
+  </div>
+
+  <script>
+    // PEGA AQUÍ TU NUEVA CLAVE DE API DE DIFY (empieza con app-)
+    const DIFY_API_KEY = 'app-IEawgAnwnIKjC2Y3zYZ8MKe7'; 
+    const DIFY_API_URL = 'https://' + 'api.dify.ai' + '/v1/chat-messages';
+
+    const botonChat = document.getElementById('mi-boton-chat');
+    const ventanaChat = document.getElementById('mi-ventana-chat');
+    const cerrarChat = document.getElementById('cerrar-chat');
+    const formChat = document.getElementById('form-chat');
+    const inputPregunta = document.getElementById('input-pregunta');
+    const contenedorMensajes = document.getElementById('chat-mensajes');
+
+    let conversationId = ''; // Guarda la memoria de la charla
+
+    // Abrir y cerrar ventana
+    botonChat.addEventListener('click', () => {
+      const estaAbierto = ventanaChat.style.display === 'flex';
+      ventanaChat.style.display = estaAbierto ? 'none' : 'flex';
+    });
+
+    cerrarChat.addEventListener('click', () => {
+      ventanaChat.style.display = 'none';
+    });
+
+    // Función para dibujar burbujas en pantalla
+    function agregarMensaje(texto, remitente) {
+      const fila = document.createElement('div');
+      fila.className = `fila-mensaje ${remitente}`;
+
+      const avatarHTML = remitente === 'bot' ? `
+        <div class="avatar-bot">
+          <svg xmlns="http://w3.org" viewBox="0 0 24 24" fill="#FF0000" width="14px" height="14px">
+            <path d="M12 4L2 20h20L12 4z"/>
+          </svg>
+        </div>` : '';
+
+      fila.innerHTML = `${avatarHTML}<div class="burbuja">${texto}</div>`;
+      contenedorMensajes.appendChild(fila);
+      contenedorMensajes.scrollTop = contenedorMensajes.scrollHeight;
+      return fila.querySelector('.burbuja');
+    }
+
+    // Enviar mensaje a Dify
+    formChat.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pregunta = inputPregunta.value.trim();
+      if (!pregunta) return;
+
+      agregarMensaje(pregunta, 'usuario');
+      inputPregunta.value = '';
+      const burbujaRespuesta = agregarMensaje('Pensando...', 'bot');
+
+      try {
+        const respuesta = await fetch(DIFY_API_URL, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${DIFY_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            inputs: {},
+            query: pregunta,
+            response_mode: 'streaming',
+            conversation_id: conversationId,
+            user: 'estudiante-cuadrapolis'
+          })
+        });
+
+        const datos = await respuesta.json();
+        if (datos.answer) {
+          burbujaRespuesta.textContent = datos.answer;
+          if (datos.conversation_id) conversationId = datos.conversation_id;
+        } else {
+          burbujaRespuesta.textContent = 'Hubo un error al obtener respuesta.';
+        }
+      } catch (error) {
+        burbujaRespuesta.textContent = 'Error de conexión con el asistente.';
+      }
+      contenedorMensajes.scrollTop = contenedorMensajes.scrollHeight;
+    });
+  </script>
+
+</body>
+</html>
